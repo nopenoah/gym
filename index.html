@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gym</title>
+<style>
+:root{
+  --bg:#000; --s1:#111113; --s2:#1b1b1e; --s3:#29292d; --line:rgba(255,255,255,.06);
+  --txt:#f4f4f5; --mut:#8b8b92; --dim:#5a5a60;
+  --g:#3ddc84; --g2:#1fa860; --gdark:#0f2a1b; --red:#ff5a5f;
+  --r:22px;
+  --top:env(safe-area-inset-top,0px); --bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+body{min-height:100vh;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+svg{display:block}
+
+#app{max-width:560px;margin:0 auto;padding:calc(var(--top) + 18px) 18px calc(var(--bot) + 130px)}
+.screen{animation:fade .35s ease}
+.screen.fwd{animation:inR .38s cubic-bezier(.2,.8,.2,1)}
+.screen.back{animation:inL .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes inR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* Header */
+.eyebrow{color:var(--g);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:6px 2px 4px}
+h1{font-size:36px;font-weight:800;letter-spacing:-.02em;margin:0 2px 6px}
+.sub{color:var(--mut);font-size:15px;margin:0 2px 16px}
+.backbtn{display:flex;align-items:center;gap:4px;color:var(--g);font-size:17px;font-weight:500;padding:6px 4px 6px 0;margin-bottom:6px}
+.backbtn svg{width:22px;height:22px}
+.bar{height:6px;border-radius:6px;background:var(--s3);overflow:hidden;margin:0 2px 22px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--g2),var(--g));box-shadow:0 0 12px rgba(61,220,132,.6);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+
+/* 3D cards */
+.list{display:flex;flex-direction:column;gap:14px}
+.card{position:relative;border-radius:var(--r);
+  background:linear-gradient(165deg,#25252a 0%,#18181c 55%,#121215 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.7),0 14px 28px -8px rgba(0,0,0,.85),0 3px 6px rgba(0,0,0,.5);
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .4s}
+.press:active{transform:scale(.975) translateY(1px)}
+
+.tcard{display:flex;align-items:center;gap:16px;padding:18px}
+.ring{--p:0;width:54px;height:54px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;
+  background:conic-gradient(var(--g) calc(var(--p)*1%),#2c2c31 0);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 4px 10px rgba(0,0,0,.5)}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:linear-gradient(160deg,#1d1d21,#111114);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.ring span{position:relative;font-size:13px;font-weight:700;color:var(--txt)}
+.tinfo{flex:1;min-width:0}
+.tname{font-size:20px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tmeta{display:flex;gap:12px;margin-top:5px;color:var(--mut);font-size:13.5px}
+.tmeta b{color:var(--txt);font-weight:600}
+.tmeta .ok b{color:var(--g)}
+.chev{width:20px;height:20px;color:var(--dim);flex:none}
+.tcard.complete{background:linear-gradient(165deg,#1d3a29 0%,#13261b 60%,#0d1a12 100%);box-shadow:inset 0 1px 0 rgba(120,255,180,.12),0 0 0 1px rgba(61,220,132,.25),0 14px 28px -8px rgba(0,0,0,.85),0 0 30px -8px rgba(61,220,132,.35)}
+
+/* Tool buttons */
+.tools{display:flex;gap:6px;flex:none}
+.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--mut);
+  background:linear-gradient(160deg,#2c2c31,#1d1d21);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 3px 6px rgba(0,0,0,.5)}
+.ib:active{transform:scale(.92)}
+.ib svg{width:18px;height:18px}
+.ib.del{color:var(--red)}
+.ib:disabled{opacity:.3}
+.nameinput{flex:1;min-width:0;background:#0d0d10;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;font-weight:700;outline:none;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.nameinput:focus{border-color:rgba(61,220,132,.6)}
+
+/* Exercise cards */
+.ex{overflow:hidden}
+.exhead{display:flex;align-items:center;gap:14px;padding:18px}
+.dot{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,#2e2e33,#1a1a1e);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -2px 3px rgba(0,0,0,.5),0 2px 4px rgba(0,0,0,.5);transition:background .4s}
+.dot svg{width:16px;height:16px;color:#04150b;opacity:0;transform:scale(.4);transition:.35s cubic-bezier(.3,1.6,.5,1)}
+.exname{flex:1;font-size:18px;font-weight:650;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d9dd}
+.exmeta{color:var(--mut);font-size:13px;flex:none}
+.ex .chev{transition:transform .3s}
+.ex.open .chev{transform:rotate(90deg)}
+.ex.open .exname{color:var(--txt)}
+.exbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.ex.open .exbody{grid-template-rows:1fr}
+.exbody>div{overflow:hidden;min-height:0}
+.exinner{padding:0 18px 18px}
+
+.ex.done{background:linear-gradient(165deg,#1e3d2b 0%,#14291d 60%,#0d1b13 100%);
+  box-shadow:inset 0 1px 0 rgba(120,255,180,.14),0 0 0 1px rgba(61,220,132,.3),0 14px 28px -8px rgba(0,0,0,.85),0 0 32px -10px rgba(61,220,132,.45)}
+.ex.done .dot{background:radial-gradient(circle at 35% 30%,#7af0b0,var(--g) 45%,var(--g2));box-shadow:0 0 14px rgba(61,220,132,.7),inset 0 1px 0 rgba(255,255,255,.4)}
+.ex.done .dot svg{opacity:1;transform:none}
+.ex.done .exname{color:#c9f5dc}
+.ex.done .exmeta{color:#7fbf9a}
+.pop{animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+.srow{display:grid;grid-template-columns:1fr 104px 84px;align-items:center;gap:10px;padding:5px 0}
+.srow.edit{grid-template-columns:1fr 96px 76px 38px}
+.srow.head{color:var(--dim);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding-bottom:2px}
+.srow.head span{text-align:center}
+.srow.head span:first-child{text-align:left}
+.slabel{color:var(--mut);font-size:15px;font-weight:500}
+.chip{height:44px;border-radius:14px;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;
+  background:linear-gradient(170deg,#2f2f35,#1c1c20);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -2px 0 rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.5);transition:transform .15s}
+.chip small{font-size:13px;font-weight:600;color:var(--mut);margin-left:2px}
+.chip:active{transform:scale(.94)}
+.ex.done .chip{background:linear-gradient(170deg,#24432f,#15291c)}
+.ex.done .chip small{color:#7fbf9a}
+
+/* Buttons */
+.btn{height:52px;border-radius:16px;padding:0 18px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s;white-space:nowrap}
+.btn:active{transform:scale(.96) translateY(1px)}
+.btn svg{width:18px;height:18px;flex:none}
+.btn.primary{color:#03150a;background:linear-gradient(175deg,#6ff0a8 0%,var(--g) 45%,var(--g2) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,60,25,.35),0 8px 20px -4px rgba(61,220,132,.45),0 2px 4px rgba(0,0,0,.4)}
+.btn.dark{background:linear-gradient(170deg,#2d2d32,#1a1a1e);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -3px 0 rgba(0,0,0,.35),0 8px 18px -4px rgba(0,0,0,.8)}
+.btn.dark.on{color:var(--g);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1.5px rgba(61,220,132,.5),0 8px 18px -4px rgba(0,0,0,.8)}
+.btn.ghost{background:rgba(255,255,255,.05);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.danger{color:#fff;background:linear-gradient(175deg,#ff7a7e,var(--red) 50%,#d63b40);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 20px -4px rgba(255,90,95,.4)}
+.btn.full{width:100%;margin-top:14px}
+.btn.sm{height:42px;font-size:14px;border-radius:13px}
+
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:16px 18px calc(var(--bot) + 14px);
+  background:linear-gradient(to top,#000 calc(100% - 26px),transparent)}
+.bottom .in{max-width:524px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bottom .btn{font-size:15px;padding:0 10px;gap:6px;min-width:0}
+.bottom .btn.wide{grid-column:1 / -1}
+#app:has(.btn.wide){padding-bottom:calc(var(--bot) + 200px)}
+
+.banner{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:16px}
+.banner .tx{flex:1}
+.banner b{display:block;font-size:17px;color:var(--g)}
+.banner span{font-size:13px;color:var(--mut)}
+.empty{text-align:center;color:var(--mut);padding:50px 20px;font-size:15px;line-height:1.5}
+.empty .big{font-size:44px;margin-bottom:10px}
+.extra{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.hint{color:var(--dim);font-size:12.5px;text-align:center;margin-top:12px;line-height:1.5}
+
+/* Sheet */
+.sheetwrap{position:fixed;inset:0;z-index:50;pointer-events:none}
+.sheetwrap .bd{position:absolute;inset:0;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;padding:10px 20px calc(var(--bot) + 20px);
+  border-radius:28px 28px 0 0;background:linear-gradient(180deg,#202024,#141417);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 -20px 50px rgba(0,0,0,.7);
+  transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.2,1)}
+.sheetwrap.show{pointer-events:auto}
+.sheetwrap.show .bd{opacity:1}
+.sheetwrap.show .sheet{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:#3a3a40;margin:0 auto 14px}
+.stitle{font-size:19px;font-weight:700;text-align:center}
+.ssub{font-size:14px;color:var(--mut);text-align:center;margin-top:4px}
+.sbody{margin:18px 0}
+.sact{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sact.one{grid-template-columns:1fr}
+.textin{width:100%;height:54px;border-radius:16px;padding:0 16px;font-size:18px;background:#0b0b0d;border:1px solid var(--line);outline:none;box-shadow:inset 0 2px 5px rgba(0,0,0,.6)}
+.textin:focus{border-color:rgba(61,220,132,.6)}
+
+/* Wheel picker */
+.wheels{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.wlabel{text-align:center;color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.wbox{position:relative;height:220px;border-radius:20px;background:linear-gradient(180deg,#0a0a0c,#141417 50%,#0a0a0c);box-shadow:inset 0 3px 10px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.04);overflow:hidden}
+.band{position:absolute;left:8px;right:8px;top:88px;height:44px;border-radius:12px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(61,220,132,.16),rgba(61,220,132,.08));box-shadow:inset 0 0 0 1px rgba(61,220,132,.35),0 0 18px rgba(61,220,132,.15)}
+.wunit{position:absolute;right:16px;top:88px;height:44px;line-height:44px;color:var(--g);font-size:15px;font-weight:700;pointer-events:none}
+.wheel{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 32%,#000 68%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 32%,#000 68%,transparent 100%)}
+.wheel::-webkit-scrollbar{display:none}
+.wpad{height:88px}
+.wi{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:24px;font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums;will-change:transform;backface-visibility:hidden}
+.wi.sel{color:#fff;font-weight:800}
+.qbtns{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.qbtns .btn{height:36px;font-size:13px;padding:0 12px;border-radius:11px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="sheetwrap" id="sheet">
+  <div class="bd" data-act="closesheet"></div>
+  <div class="sheet"><div class="grab"></div><div id="sheetc"></div></div>
+</div>
+<input type="file" id="filein" accept="application/json,.json" hidden>
+
+<script>
+/* ---------- Icons ---------- */
+const I={
+  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  minus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+  redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></svg>'
+};
+
+/* ---------- Daten ---------- */
+const KEY='gymapp.v1';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const mkEx=(name,sets)=>({id:uid(),name,done:false,sets:sets.map(([w,r])=>({w,r}))});
+function seed(){return{trainings:[
+  {id:uid(),name:'Training 1',exercises:[mkEx('Brustpresse',[[35,10],[30,10]]),mkEx('Schulterdrücken',[[20,10],[20,10],[20,10]]),mkEx('Butterfly',[[25,12],[25,12]]),mkEx('Hammer Curls',[[12.5,10],[12.5,10]])]},
+  {id:uid(),name:'Training 2',exercises:[mkEx('Latzug',[[45,10],[45,10],[45,10]]),mkEx('Rudern',[[40,10],[40,10]]),mkEx('Bizeps Curls',[[10,12],[10,12]])]},
+  {id:uid(),name:'Training 3',exercises:[mkEx('Beinpresse',[[80,10],[80,10],[80,10]]),mkEx('Beinstrecker',[[35,12],[35,12]]),mkEx('Beinbeuger',[[30,12],[30,12]])]}
+]}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.trainings))return d}catch(e){}return seed()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+save();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+const V={screen:'home',tid:null,edit:false,open:new Set(),pop:null};
+const T=()=>S.trainings.find(t=>t.id===V.tid);
+const findEx=id=>T()&&T().exercises.find(e=>e.id===id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtW=w=>Number.isInteger(w)?String(w):w.toFixed(1).replace('.',',');
+const app=document.getElementById('app');
+
+/* ---------- Rendern ---------- */
+function render(anim){
+  app.innerHTML=V.screen==='home'?homeHTML():trainingHTML();
+  const sc=app.firstElementChild; if(anim)sc.classList.add(anim);
+}
+function homeHTML(){
+  const date=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  const n=S.trainings.length;
+  const cards=S.trainings.map((t,i)=>{
+    const tot=t.exercises.length, dn=t.exercises.filter(e=>e.done).length, pct=tot?Math.round(dn/tot*100):0;
+    const complete=tot>0&&dn===tot;
+    if(V.edit) return `<div class="card tcard">
+      <input class="nameinput" value="${esc(t.name)}" data-ren="t" data-id="${t.id}" maxlength="40">
+      <div class="tools">
+        <button class="ib" data-act="tmove" data-id="${t.id}" data-i="-1" ${i===0?'disabled':''}>${I.up}</button>
+        <button class="ib" data-act="tmove" data-id="${t.id}" data-i="1" ${i===n-1?'disabled':''}>${I.down}</button>
+        <button class="ib del" data-act="tdel" data-id="${t.id}">${I.trash}</button>
+      </div></div>`;
+    return `<div class="card tcard press ${complete?'complete':''}" data-act="open" data-id="${t.id}">
+      <div class="ring" style="--p:${pct}"><span>${complete?'✓':pct+'%'}</span></div>
+      <div class="tinfo"><div class="tname">${esc(t.name)}</div>
+        <div class="tmeta"><span><b>${tot}</b> Übungen</span><span class="${dn?'ok':''}"><b>${dn}</b> gemacht</span></div></div>
+      <span class="chev">${I.chev}</span></div>`;
+  }).join('');
+  return `<div class="screen">
+    <div class="eyebrow">${esc(date)}</div>
+    <h1>Trainings</h1>
+    <div class="sub">${n===1?'1 Trainingsplan':n+' Trainingspläne'}</div>
+    <div class="list">${cards||'<div class="empty"><div class="big">🏋️</div>Noch keine Trainings.<br>Leg unten dein erstes an.</div>'}</div>
+    ${V.edit?`<div class="extra">
+      <button class="btn ghost sm" data-act="export">Backup sichern</button>
+      <button class="btn ghost sm" data-act="import">Backup laden</button></div>
+      <div class="hint">Deine Daten liegen nur auf diesem iPhone.<br>Sichere ab und zu ein Backup (z. B. in „Dateien“).</div>`:''}
+    <div class="bottom"><div class="in">
+      <button class="btn primary" data-act="newT">${I.plus}Neues Training</button>
+      <button class="btn dark ${V.edit?'on':''}" data-act="editHome">${V.edit?I.check+'Fertig':I.edit+'Bearbeiten'}</button>
+    </div></div></div>`;
+}
+function trainingHTML(){
+  const t=T(); if(!t){V.screen='home';return homeHTML()}
+  const tot=t.exercises.length, dn=t.exercises.filter(e=>e.done).length;
+  const exs=t.exercises.map((e,i)=>V.edit?exEditHTML(e,i,tot):exHTML(e)).join('');
+  return `<div class="screen">
+    <button class="backbtn" data-act="home">${I.back}Trainings</button>
+    <h1>${esc(t.name)}</h1>
+    <div class="sub">${dn} von ${tot} Übungen erledigt</div>
+    <div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div>
+    ${tot&&dn===tot&&!V.edit?`<div class="card banner"><div class="tx"><b>Alle Übungen geschafft 💪</b><span>Tippe unten auf „Training abschließen“.</span></div></div>`:''}
+    <div class="list">${exs||'<div class="empty"><div class="big">📋</div>Noch keine Übungen.<br>Füg unten eine hinzu.</div>'}</div>
+    <div class="bottom"><div class="in">
+      ${V.edit?'':`<button class="btn ${tot&&dn===tot?'primary':'dark'} wide" data-act="finishT">${I.check}Training abschließen</button>`}
+      <button class="btn primary" data-act="newEx">${I.plus}Neue Übung</button>
+      <button class="btn dark ${V.edit?'on':''}" data-act="editEx">${V.edit?I.check+'Fertig':I.edit+'Übung bearbeiten'}</button>
+    </div></div></div>`;
+}
+function exHTML(e){
+  const open=V.open.has(e.id);
+  const rows=e.sets.map((s,i)=>`<div class="srow"><span class="slabel">Satz ${i+1}</span>
+    <button class="chip" data-act="pick" data-id="${e.id}" data-i="${i}" data-f="w">${fmtW(s.w)}<small>kg</small></button>
+    <button class="chip" data-act="pick" data-id="${e.id}" data-i="${i}" data-f="r">${s.r}<small>×</small></button></div>`).join('');
+  return `<div class="card ex ${e.done?'done':''} ${open?'open':''} ${V.pop===e.id?'pop':''}" data-ex="${e.id}">
+    <div class="exhead press" data-act="toggle" data-id="${e.id}">
+      <div class="dot">${I.check}</div>
+      <div class="exname">${esc(e.name)}</div>
+      <div class="exmeta">${e.sets.length} ${e.sets.length===1?'Satz':'Sätze'}</div>
+      <span class="chev">${I.chev}</span></div>
+    <div class="exbody"><div><div class="exinner">
+      <div class="srow head"><span></span><span>Gewicht</span><span>Wdh.</span></div>
+      ${rows||'<div class="hint">Keine Sätze – über „Übung bearbeiten“ hinzufügen.</div>'}
+      <button class="btn ${e.done?'ghost':'primary'} full" data-act="finish" data-id="${e.id}">${e.done?I.redo+'Wieder öffnen':I.check+'Übung abschließen'}</button>
+    </div></div></div></div>`;
+}
+function exEditHTML(e,i,n){
+  const rows=e.sets.map((s,k)=>`<div class="srow edit"><span class="slabel">Satz ${k+1}</span>
+    <button class="chip" data-act="pick" data-id="${e.id}" data-i="${k}" data-f="w">${fmtW(s.w)}<small>kg</small></button>
+    <button class="chip" data-act="pick" data-id="${e.id}" data-i="${k}" data-f="r">${s.r}<small>×</small></button>
+    <button class="ib del" data-act="delset" data-id="${e.id}" data-i="${k}">${I.minus}</button></div>`).join('');
+  return `<div class="card ex open" style="padding:16px 16px 14px">
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:12px">
+      <input class="nameinput" value="${esc(e.name)}" data-ren="e" data-id="${e.id}" maxlength="40">
+      <button class="ib" data-act="exmove" data-id="${e.id}" data-i="-1" ${i===0?'disabled':''}>${I.up}</button>
+      <button class="ib" data-act="exmove" data-id="${e.id}" data-i="1" ${i===n-1?'disabled':''}>${I.down}</button>
+      <button class="ib del" data-act="exdel" data-id="${e.id}">${I.trash}</button></div>
+    ${rows}
+    <button class="btn dark sm full" data-act="addset" data-id="${e.id}">${I.plus}Satz hinzufügen</button></div>`;
+}
+function syncOpen(){
+  app.querySelectorAll('[data-ex]').forEach(el=>el.classList.toggle('open',V.open.has(el.dataset.ex)));
+}
+
+/* ---------- Bottom-Sheet ---------- */
+const sheet=document.getElementById('sheet'), sheetc=document.getElementById('sheetc');
+let sheetActs=[];
+function openSheet(html,acts){
+  sheetc.innerHTML=html; sheetActs=acts||[];
+  sheet.classList.add('show');
+}
+function closeSheet(){sheet.classList.remove('show');document.activeElement&&document.activeElement.blur()}
+function actsHTML(acts){return `<div class="sact ${acts.length===1?'one':''}">${acts.map((a,i)=>`<button class="btn ${a.cls}" data-act="sheetact" data-i="${i}">${a.label}</button>`).join('')}</div>`}
+
+function askText(title,ph,val,okLabel,cb){
+  const acts=[{label:'Abbrechen',cls:'ghost',fn:()=>{}},{label:okLabel,cls:'primary',fn:()=>{const v=document.getElementById('tin').value.trim();if(v)cb(v)}}];
+  openSheet(`<div class="stitle">${title}</div><div class="sbody"><input id="tin" class="textin" placeholder="${esc(ph)}" value="${esc(val)}" maxlength="40" enterkeyhint="done"></div>${actsHTML(acts)}`,acts);
+  const tin=document.getElementById('tin'); tin.focus();
+  tin.addEventListener('keydown',ev=>{if(ev.key==='Enter'){acts[1].fn();closeSheet()}});
+}
+function confirmSheet(title,msg,okLabel,cb){
+  const acts=[{label:'Abbrechen',cls:'ghost',fn:()=>{}},{label:okLabel,cls:'danger',fn:cb}];
+  openSheet(`<div class="stitle">${title}</div><div class="ssub">${msg}</div><div class="sbody"></div>${actsHTML(acts)}`,acts);
+}
+
+/* ---------- Zahlenrad ---------- */
+const ITEM=44;
+const W_VALUES=Array.from({length:801},(_,i)=>i/2);   // 0 – 400 kg in 0,5er-Schritten
+const R_VALUES=Array.from({length:101},(_,i)=>i);     // 0 – 100 Wdh.
+function wheel(el,values,fmt,start){
+  el.innerHTML='<div class="wpad"></div>'+values.map((v,i)=>`<div class="wi" data-wi="${i}">${fmt(v)}</div>`).join('')+'<div class="wpad"></div>';
+  const items=el.querySelectorAll('.wi'); let touched=new Set(), raf=0;
+  function paint(){
+    raf=0; const c=el.scrollTop/ITEM, ci=Math.round(c), now=new Set();
+    for(let i=Math.max(0,ci-6);i<=Math.min(items.length-1,ci+6);i++){
+      const d=i-c, a=Math.max(-80,Math.min(80,d*21));
+      const it=items[i]; it.style.transform=`perspective(380px) rotateX(${-a}deg) scale(${1-Math.min(Math.abs(d),4)*.045})`;
+      it.style.opacity=Math.max(.12,1-Math.abs(d)*.24); it.classList.toggle('sel',i===ci); now.add(i);
+    }
+    touched.forEach(i=>{if(!now.has(i)){items[i].style.opacity=.1;items[i].classList.remove('sel')}}); touched=now;
+  }
+  el.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(paint)},{passive:true});
+  el.addEventListener('click',ev=>{const w=ev.target.closest('.wi');if(w)el.scrollTo({top:+w.dataset.wi*ITEM,behavior:'smooth'})});
+  el.scrollTop=start*ITEM; paint();
+  return {get:()=>values[Math.max(0,Math.min(values.length-1,Math.round(el.scrollTop/ITEM)))],
+          set:(i)=>el.scrollTo({top:i*ITEM,behavior:'smooth'})};
+}
+function openPicker(exId,si){
+  const e=findEx(exId); if(!e||!e.sets[si])return; const s=e.sets[si];
+  const acts=[{label:'Abbrechen',cls:'ghost',fn:()=>{}},{label:'Fertig',cls:'primary',fn:()=>{s.w=wW.get();s.r=wR.get();save();render()}}];
+  const multi=e.sets.length>1;
+  openSheet(`<div class="stitle">${esc(e.name)}</div><div class="ssub">Satz ${si+1}</div>
+    <div class="sbody"><div class="wheels">
+      <div><div class="wlabel">Gewicht</div><div class="wbox"><div class="band"></div><div class="wheel" id="wW"></div><div class="wunit">kg</div></div></div>
+      <div><div class="wlabel">Wiederholungen</div><div class="wbox"><div class="band"></div><div class="wheel" id="wR"></div></div></div>
+    </div>
+    ${multi?`<div class="qbtns"><button class="btn ghost" id="allsets">Für alle Sätze übernehmen</button></div>`:''}
+    </div>${actsHTML(acts)}`,acts);
+  const wW=wheel(document.getElementById('wW'),W_VALUES,fmtW,Math.round(s.w*2));
+  const wR=wheel(document.getElementById('wR'),R_VALUES,String,s.r);
+  if(multi)document.getElementById('allsets').onclick=()=>{const w=wW.get(),r=wR.get();e.sets.forEach(x=>{x.w=w;x.r=r});save();closeSheet();render()};
+}
+
+/* ---------- Aktionen ---------- */
+function go(anim){scrollTo(0,0);render(anim)}
+const A={
+  open:(el,id)=>{V.screen='training';V.tid=id;V.edit=false;const t=T();const nxt=t.exercises.find(e=>!e.done);V.open=new Set(nxt?[nxt.id]:[]);go('fwd')},
+  home:()=>{V.screen='home';V.edit=false;go('back')},
+  editHome:()=>{V.edit=!V.edit;render()},
+  newT:()=>askText('Neues Training','z. B. Beintraining','','Anlegen',name=>{S.trainings.push({id:uid(),name,exercises:[]});save();render()}),
+  tmove:(el,id,d)=>{const a=S.trainings,i=a.findIndex(t=>t.id===id),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()},
+  tdel:(el,id)=>{const t=S.trainings.find(x=>x.id===id);confirmSheet('Training löschen?',`„${esc(t.name)}“ mit ${t.exercises.length} Übungen wird gelöscht.`,'Löschen',()=>{S.trainings=S.trainings.filter(x=>x.id!==id);save();render()})},
+  toggle:(el,id)=>{if(V.open.has(id))V.open.delete(id);else V.open.add(id);syncOpen()},
+  pick:(el,id,i)=>openPicker(id,i),
+  finish:(el,id)=>{
+    const t=T(),e=findEx(id); e.done=!e.done; save();
+    const before=new Set(V.open);
+    if(e.done){V.open.delete(id);const idx=t.exercises.indexOf(e);const nxt=t.exercises.slice(idx+1).concat(t.exercises.slice(0,idx)).find(x=>!x.done);if(nxt)V.open.add(nxt.id);V.pop=id}
+    const after=V.open; V.open=before; render(); V.open=after; V.pop=null;
+    requestAnimationFrame(()=>requestAnimationFrame(syncOpen));
+  },
+  finishT:()=>{
+    const t=T(), left=t.exercises.filter(e=>!e.done).length;
+    const done=()=>{t.exercises.forEach(e=>e.done=false);save();A.home()};
+    if(left)confirmSheet('Training abschließen?',`Noch ${left} ${left===1?'Übung':'Übungen'} offen. Alle Häkchen werden zurückgesetzt, deine Gewichte bleiben.`,'Abschließen',done);
+    else done();
+  },
+  newEx:()=>askText('Neue Übung','z. B. Hammer Curls','','Hinzufügen',name=>{const e=mkEx(name,[[20,10],[20,10],[20,10]]);T().exercises.push(e);save();if(!V.edit)V.open.add(e.id);render();setTimeout(()=>scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),50)}),
+  editEx:()=>{V.edit=!V.edit;render()},
+  exmove:(el,id,d)=>{const a=T().exercises,i=a.findIndex(e=>e.id===id),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()},
+  exdel:(el,id)=>{const e=findEx(id);confirmSheet('Übung löschen?',`„${esc(e.name)}“ wird aus dem Training entfernt.`,'Löschen',()=>{T().exercises=T().exercises.filter(x=>x.id!==id);save();render()})},
+  addset:(el,id)=>{const e=findEx(id),l=e.sets[e.sets.length-1];e.sets.push(l?{...l}:{w:20,r:10});save();render()},
+  delset:(el,id,i)=>{findEx(id).sets.splice(i,1);save();render()},
+  closesheet:()=>closeSheet(),
+  sheetact:(el,id,i)=>{const a=sheetActs[i];closeSheet();a&&a.fn()},
+  export:()=>exportData(),
+  import:()=>document.getElementById('filein').click()
+};
+document.addEventListener('click',ev=>{
+  const el=ev.target.closest('[data-act]'); if(!el||el.disabled)return;
+  const f=A[el.dataset.act]; if(f)f(el,el.dataset.id,+el.dataset.i);
+});
+document.addEventListener('input',ev=>{
+  const t=ev.target; if(!t.dataset.ren)return;
+  const o=t.dataset.ren==='t'?S.trainings.find(x=>x.id===t.dataset.id):findEx(t.dataset.id);
+  if(o){o.name=t.value.trim()||'Ohne Namen';save()}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.ren)ev.target.blur()});
+
+/* ---------- Backup ---------- */
+async function exportData(){
+  const name=`gym-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const file=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.getElementById('filein').addEventListener('change',ev=>{
+  const f=ev.target.files[0]; ev.target.value=''; if(!f)return;
+  f.text().then(txt=>{
+    let d; try{d=JSON.parse(txt)}catch(e){d=null}
+    if(!d||!Array.isArray(d.trainings)){openSheet('<div class="stitle">Ungültige Datei</div><div class="ssub">Das ist kein Backup dieser App.</div><div class="sbody"></div>'+actsHTML([{label:'OK',cls:'dark'}]),[{fn:()=>{}}]);return}
+    confirmSheet('Backup laden?',`${d.trainings.length} Trainings werden geladen. Die aktuellen Daten werden ersetzt.`,'Laden',()=>{S=d;save();V.edit=false;render()});
+  });
+});
+
+render();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
